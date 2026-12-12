@@ -1,0 +1,378 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* Paper theme colors. */
+:root {
+  --paper: #f6f1e6;     /* page background */
+  --paper-2: #efe7d6;   /* headers, pills */
+  --sheet: #fdfaf3;     /* bars, editor, drawing sheet */
+  --line: #ddd2bc;      /* borders */
+  --grid: #ebe3d1;      /* grid on the drawing sheet */
+  --axis: #d8ccb2;      /* center lines on the sheet */
+  --ink: #1f2a44;       /* main text */
+  --ink-soft: #6b7385;  /* secondary text */
+  --blue: #1d4e89;      /* accent */
+  --red: #b42318;       /* errors, delete */
+}
+
+/* ── Layout: top bar, then drawing (left) and code (right) ─────────────────── */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* ── Top bar ──────────────────────────────────────────────────────────────── */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--blue);
+  margin-right: 14px;
+}
+.library-menu { flex: 0 1 260px; }
+
+.library-select,
+.mode-select {
+  width: 100%;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.mode-select { width: auto; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.btn,
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.icon-btn { padding: 5px 9px; }
+.btn:hover,
+.icon-btn:hover { border-color: var(--blue); color: var(--blue); }
+.btn.active,
+.btn.active:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.ghost { background: transparent; }
+.btn-danger:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.4;
+  cursor: default;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn.preset { padding: 3px 8px; font-size: 12px; }
+
+/* ── Code column (right) ──────────────────────────────────────────────────── */
+
+.code-col {
+  width: 40%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-left: 1px solid var(--line);
+  background: var(--sheet);
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the drawing the full width. */
+.app.code-hidden .code-col { display: none; }
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
+}
+.code-title {
+  color: var(--ink);
+  font-family: Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: var(--blue); }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--line);
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: var(--blue);
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #0e7490;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: var(--ink-soft); font-size: 11px; }
+
+/* ── Drawing area (left) ──────────────────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+/* The space the drawing sheet fits into. The sheet and canvas share one grid
+   cell, so the canvas sits exactly on top of the paper. */
+.stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  container-type: size;
+}
+.stage > .paper,
+.stage > .canvas,
+.stage > .game-canvas { grid-area: 1 / 1; }
+
+/* A centred square that fits the (possibly non-square) stage. The canvas must
+   keep this class, so that drawings aren't stretched. */
+.canvas,
+.paper,
+.game-canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+.canvas { position: relative; z-index: 1; }
+/* Line Runner's layer sits over the drawing and lets clicks through. */
+.game-canvas { position: relative; z-index: 2; pointer-events: none; }
+
+/* Graph-paper sheet: a grid every 50 units, with darker center lines. */
+.paper {
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), var(--axis) calc(50% - 0.5px), var(--axis) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--axis) calc(50% - 0.5px), var(--axis) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 5% 5%, 5% 5%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(31, 42, 68, 0.06), 0 10px 28px rgba(31, 42, 68, 0.08);
+}
+
+.canvas.glow {
+  filter: drop-shadow(0 0 2px rgba(29, 78, 137, 0.55))
+          drop-shadow(0 0 7px rgba(29, 78, 137, 0.3));
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+/* ── Error banner ─────────────────────────────────────────────────────────── */
+
+.error-banner {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #fdecea;
+  border: 1px solid #f3c1bb;
+  border-left: 4px solid var(--red);
+  border-radius: 6px;
+  color: #7a1a12;
+  box-shadow: 0 4px 14px rgba(180, 35, 24, 0.12);
+}
+.error-label {
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.error-text {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── Control bar ──────────────────────────────────────────────────────────── */
+
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border-top: 1px solid var(--line);
+}
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctrl-label {
+  color: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ctrl-group input[type="range"] {
+  width: 140px;
+  accent-color: var(--blue);
+}
+.pill {
+  min-width: 42px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.check input { accent-color: var(--blue); }
+.color-input {
+  width: 32px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.hint {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.ctrl-toggle { margin-left: auto; }
+
+/* ── Line Runner ──────────────────────────────────────────────────────────── */
+
+.btn.game-btn {
+  margin-left: auto;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+.btn.game-btn:hover { background: #163d6c; color: #fff; }
+.btn.game-btn.active,
+.btn.game-btn.active:hover {
+  background: #fff;
+  border-color: var(--red);
+  color: var(--red);
+}
